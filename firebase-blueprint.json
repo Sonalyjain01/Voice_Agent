@@ -1,0 +1,409 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated workspace member with RBAC role and organization scope.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "supervisor", "operator", "viewer"] },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "orgId", "createdAt", "updatedAt"]
+    },
+    "OrgSettings": {
+      "title": "OrgSettings",
+      "description": "Organization calling policy, compliance hours, timezone, and non-secret integration settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orgName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "timezone": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "callingWindowStart": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+        "callingWindowEnd": { "type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$" },
+        "jurisdiction": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "dltEntityId": { "type": "string", "maxLength": 64 },
+        "recordingEnabled": { "type": "boolean" },
+        "disclosureText": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "defaultTelephonyProvider": { "type": "string", "enum": ["twilio", "exotel", "sip", "demo"] },
+        "defaultVoiceModel": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "orgName", "timezone", "callingWindowStart", "callingWindowEnd", "jurisdiction", "recordingEnabled", "disclosureText", "defaultTelephonyProvider", "createdAt", "updatedAt"]
+    },
+    "VoiceAgent": {
+      "title": "VoiceAgent",
+      "description": "Autonomous AI voice agent configuration, voice settings, instructions, allowed tools, and safety policies.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "templateType": { "type": "string", "enum": ["property_lead", "retail_order", "vendor_followup", "customer_feedback", "custom"] },
+        "description": { "type": "string", "maxLength": 400 },
+        "segment": { "type": "string", "enum": ["Property Leads", "Retailers", "Vendors", "Customers"] },
+        "businessName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "objective": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "voiceName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "language": { "type": "string", "enum": ["en-IN", "hi-IN", "hinglish", "en-US"] },
+        "personality": { "type": "string", "maxLength": 60 },
+        "speakingSpeed": { "type": "number" },
+        "greeting": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "instructions": { "type": "string", "minLength": 10, "maxLength": 6000 },
+        "unknownAnswerFallback": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "maxCallDurationSec": { "type": "number" },
+        "silenceTimeoutSec": { "type": "number" },
+        "allowedTools": { "type": "array" },
+        "restrictedTools": { "type": "array" },
+        "approvalRequiredTools": { "type": "array" },
+        "validated": { "type": "boolean" },
+        "lastEvalScore": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "templateType", "segment", "businessName", "objective", "voiceName", "language", "greeting", "instructions", "unknownAnswerFallback", "maxCallDurationSec", "allowedTools", "validated", "createdAt", "updatedAt"]
+    },
+    "KnowledgeDocument": {
+      "title": "KnowledgeDocument",
+      "description": "Uploaded company knowledge document with processed chunks for grounded RAG retrieval.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "agentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "sourceType": { "type": "string", "enum": ["faq", "catalog", "pricing", "policy", "property_sheet", "txt", "csv"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 50000 },
+        "version": { "type": "number" },
+        "status": { "type": "string", "enum": ["processing", "indexed", "failed"] },
+        "chunkCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "agentId", "title", "sourceType", "content", "version", "status", "chunkCount", "createdAt", "updatedAt"]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "Authorized outbound calling contact with consent and suppression tracking.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24, "pattern": "^\\+?[0-9\\-\\s]{7,24}$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "company": { "type": "string", "maxLength": 120 },
+        "segment": { "type": "string", "enum": ["Property Leads", "Retailers", "Vendors", "Customers"] },
+        "preferredLanguage": { "type": "string", "enum": ["en-IN", "hi-IN", "hinglish", "en-US"] },
+        "consentStatus": { "type": "string", "enum": ["granted", "pending", "revoked"] },
+        "suppressed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "preferences": { "type": "string", "maxLength": 1000 },
+        "lastCallOutcome": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fullName", "phone", "segment", "preferredLanguage", "consentStatus", "suppressed", "createdAt", "updatedAt"]
+    },
+    "SuppressionEntry": {
+      "title": "SuppressionEntry",
+      "description": "Do-Not-Call or immediate opt-out phone record blocking outbound calls.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "source": { "type": "string", "enum": ["caller_opt_out", "manual_dnc", "national_dnc", "compliance_block"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "phone", "reason", "source", "createdAt"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Outbound calling campaign linking contacts, validated AI agent, schedule, and mode.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "campaignType": { "type": "string", "enum": ["Property Qualification", "Retail Orders", "Vendor Follow-Up", "Customer Feedback", "Sales Follow-Up", "Payment Reminder"] },
+        "agentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "agentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "objective": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "mode": { "type": "string", "enum": ["real", "demo"] },
+        "status": { "type": "string", "enum": ["draft", "active", "paused", "completed"] },
+        "contactIds": { "type": "array" },
+        "callingHoursStart": { "type": "string", "maxLength": 10 },
+        "callingHoursEnd": { "type": "string", "maxLength": 10 },
+        "maxRetries": { "type": "number" },
+        "dailyCallLimit": { "type": "number" },
+        "attemptedCount": { "type": "number" },
+        "connectedCount": { "type": "number" },
+        "completedCount": { "type": "number" },
+        "convertedCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "campaignType", "agentId", "agentName", "objective", "mode", "status", "contactIds", "maxRetries", "dailyCallLimit", "createdAt", "updatedAt"]
+    },
+    "CallRecord": {
+      "title": "CallRecord",
+      "description": "Authoritative outbound call record with state machine, explicit mode, transcript, summary, and outcomes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "campaignId": { "type": "string", "maxLength": 128 },
+        "campaignName": { "type": "string", "maxLength": 120 },
+        "contactId": { "type": "string", "maxLength": 128 },
+        "contactName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contactPhoneMasked": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "segment": { "type": "string", "maxLength": 40 },
+        "agentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "agentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mode": { "type": "string", "enum": ["real", "demo"] },
+        "provider": { "type": "string", "enum": ["twilio", "exotel", "sip", "gemini_playground", "demo"] },
+        "providerCallId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["QUEUED", "VALIDATING", "INITIATING", "RINGING", "ANSWERED", "CONNECTING_AI", "CONVERSATION_ACTIVE", "COMPLETED", "BUSY", "NO_ANSWER", "FAILED", "CANCELLED", "TRANSFERRED", "ESCALATED"] },
+        "durationSec": { "type": "number" },
+        "outcome": { "type": "string", "maxLength": 80 },
+        "sentiment": { "type": "string", "enum": ["positive", "neutral", "negative", "unknown"] },
+        "intent": { "type": "string", "maxLength": 160 },
+        "summary": { "type": "string", "maxLength": 2500 },
+        "humanTakeover": { "type": "boolean" },
+        "optOutDetected": { "type": "boolean" },
+        "transcript": { "type": "array" },
+        "toolExecutions": { "type": "array" },
+        "extractedDetails": { "type": "string", "maxLength": 2000 },
+        "operatorNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "contactName", "contactPhoneMasked", "agentId", "agentName", "mode", "provider", "status", "durationSec", "humanTakeover", "optOutDetected", "createdAt", "updatedAt"]
+    },
+    "BusinessOrder": {
+      "title": "BusinessOrder",
+      "description": "Validated retail order created via voice agent tool or operator.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "callId": { "type": "string", "maxLength": 128 },
+        "contactName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "retailerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "itemsSummary": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "quantity": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "status": { "type": "string", "enum": ["pending_approval", "confirmed", "dispatched", "cancelled"] },
+        "mode": { "type": "string", "enum": ["real", "demo"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "contactName", "retailerName", "itemsSummary", "quantity", "totalAmount", "currency", "status", "mode", "createdAt", "updatedAt"]
+    },
+    "SiteVisit": {
+      "title": "SiteVisit",
+      "description": "Scheduled property site visit from qualified real-estate prospect calls.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "callId": { "type": "string", "maxLength": 128 },
+        "leadName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "propertyName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "location": { "type": "string", "maxLength": 120 },
+        "budgetRange": { "type": "string", "maxLength": 80 },
+        "bhkPreference": { "type": "string", "maxLength": 40 },
+        "scheduledDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["scheduled", "completed", "rescheduled", "cancelled"] },
+        "mode": { "type": "string", "enum": ["real", "demo"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "leadName", "propertyName", "scheduledDate", "status", "mode", "createdAt", "updatedAt"]
+    },
+    "VendorRecord": {
+      "title": "VendorRecord",
+      "description": "Supplier and vendor record tracking deliveries, quotations, and delays.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "vendorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "contactPerson": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "category": { "type": "string", "maxLength": 80 },
+        "deliveryStatus": { "type": "string", "enum": ["on_track", "delayed", "confirmed", "quote_pending"] },
+        "latestQuoteAmount": { "type": "number" },
+        "expectedDeliveryDate": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "vendorName", "contactPerson", "phone", "deliveryStatus", "createdAt", "updatedAt"]
+    },
+    "PurchaseOrder": {
+      "title": "PurchaseOrder",
+      "description": "Vendor purchase order generated or confirmed during vendor follow-ups.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "poNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "vendorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "itemsSummary": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "amount": { "type": "number" },
+        "expectedDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["draft", "pending_approval", "issued", "delivered", "delayed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "poNumber", "vendorName", "itemsSummary", "amount", "status", "createdAt", "updatedAt"]
+    },
+    "ApprovalRequest": {
+      "title": "ApprovalRequest",
+      "description": "Human-in-the-loop approval gate for price changes, discounts, high-value orders, and commitments.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "callId": { "type": "string", "maxLength": 128 },
+        "requestType": { "type": "string", "enum": ["high_value_order", "discount_request", "price_increase", "special_commitment", "callback_escalation"] },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "details": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "requestedByAgent": { "type": "string", "maxLength": 120 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "decisionNote": { "type": "string", "maxLength": 500 },
+        "decidedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "requestType", "title", "details", "status", "createdAt", "updatedAt"]
+    },
+    "FollowupTask": {
+      "title": "FollowupTask",
+      "description": "Human follow-up or callback task created when AI encounters unknown answers or escalation.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "callId": { "type": "string", "maxLength": 128 },
+        "contactName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "status": { "type": "string", "enum": ["open", "in_progress", "done"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "contactName", "reason", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "ComplianceEvent": {
+      "title": "ComplianceEvent",
+      "description": "Immutable compliance decision event (consent block, DNC skip, calling-hour block, caller opt-out).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "eventType": { "type": "string", "enum": ["opt_out_detected", "dnc_blocked", "consent_missing", "outside_calling_hours", "provider_unconfigured", "call_authorized"] },
+        "contactName": { "type": "string", "maxLength": 120 },
+        "phoneMasked": { "type": "string", "maxLength": 32 },
+        "detail": { "type": "string", "minLength": 3, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "eventType", "detail", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable operational audit log for agent edits, tool executions, takeovers, and approvals.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "resourceType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "resourceId": { "type": "string", "maxLength": 128 },
+        "detail": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "actorEmail", "action", "resourceType", "detail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated workspace users with RBAC role metadata."
+    },
+    "/org_settings/{settingsId}": {
+      "schema": { "$ref": "#/entities/OrgSettings" },
+      "description": "Organization calling hours, DLT disclosure, and non-secret provider defaults."
+    },
+    "/agents/{agentId}": {
+      "schema": { "$ref": "#/entities/VoiceAgent" },
+      "description": "Configured autonomous AI voice agents."
+    },
+    "/knowledge_docs/{docId}": {
+      "schema": { "$ref": "#/entities/KnowledgeDocument" },
+      "description": "Uploaded company knowledge documents bound to agents."
+    },
+    "/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/Contact" },
+      "description": "Segmented calling contacts with PII isolation and consent state."
+    },
+    "/suppression_list/{entryId}": {
+      "schema": { "$ref": "#/entities/SuppressionEntry" },
+      "description": "DNC and caller opt-out suppression entries."
+    },
+    "/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Outbound calling campaigns separated by Real and Demo modes."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallRecord" },
+      "description": "Call records with state machine, transcripts, tool executions, and AI summaries."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/BusinessOrder" },
+      "description": "Validated retail orders."
+    },
+    "/site_visits/{visitId}": {
+      "schema": { "$ref": "#/entities/SiteVisit" },
+      "description": "Scheduled property site visits."
+    },
+    "/vendors/{vendorId}": {
+      "schema": { "$ref": "#/entities/VendorRecord" },
+      "description": "Vendor supply and delivery tracking records."
+    },
+    "/purchase_orders/{poId}": {
+      "schema": { "$ref": "#/entities/PurchaseOrder" },
+      "description": "Vendor purchase orders."
+    },
+    "/approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/ApprovalRequest" },
+      "description": "Human approval workflow queue for restricted actions."
+    },
+    "/followup_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/FollowupTask" },
+      "description": "Human follow-up tasks generated by agents or operators."
+    },
+    "/compliance_events/{eventId}": {
+      "schema": { "$ref": "#/entities/ComplianceEvent" },
+      "description": "Append-only compliance decision events."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only operational audit logs."
+    },
+    "/developer_apps/{appId}": {
+      "schema": { "type": "object" },
+      "description": "Developer portal applications (metadata, public keys, scopes, rate limits, quotas)."
+    },
+    "/developer_webhooks/{webhookId}": {
+      "schema": { "type": "object" },
+      "description": "Developer webhook endpoints with masked HMAC signing secrets and delivery status."
+    },
+    "/voice_widgets/{widgetId}": {
+      "schema": { "type": "object" },
+      "description": "Embeddable AI voice widget configurations bound to developer applications and origin allowlists."
+    },
+    "/integration_connectors/{connectorId}": {
+      "schema": { "type": "object" },
+      "description": "Universal integration marketplace connector states with scoped permissions."
+    }
+  }
+}

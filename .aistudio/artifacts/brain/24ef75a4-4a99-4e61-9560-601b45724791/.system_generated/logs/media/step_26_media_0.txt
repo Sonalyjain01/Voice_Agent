@@ -1,0 +1,1339 @@
+# DIALWISE — AUTONOMOUS AI PHONE CALLING PLATFORM
+## Full Product Implementation & Transformation Brief
+
+You are a senior AI voice systems architect, senior full-stack engineer, real-time audio engineer, SaaS product designer, and DevOps engineer.
+
+Your task is to transform my existing Dialwise project into a REAL autonomous AI phone calling platform.
+
+This is not a chatbot.
+This is not a fake call simulator.
+This is not a static dashboard.
+This is not an application that plays prerecorded audio.
+
+The goal is to create an AI agent capable of making authorized outbound phone calls to real people, listening to their real responses, understanding their intent, answering their questions naturally, maintaining conversation context, and performing approved business actions.
+
+The AI must behave like an intelligent conversational agent, not like a rigid IVR menu.
+
+---
+
+# 1. CORE PRODUCT VISION
+
+Dialwise is an AI voice calling platform that allows businesses to deploy autonomous AI agents for:
+
+- Property lead qualification
+- Sales follow-ups
+- Retailer order collection
+- Vendor delivery confirmations
+- Supplier quotation collection
+- Customer feedback
+- Appointment scheduling
+- Customer support
+- Payment reminders
+- Business follow-ups
+
+The user creates an AI agent, configures its behavior, gives it company information and business rules, selects contacts, and launches a calling campaign.
+
+The AI then:
+
+1. Calls the actual phone number using a configured telephony provider.
+2. Waits for the person to answer.
+3. Introduces itself transparently as an AI calling assistant.
+4. Speaks naturally.
+5. Listens continuously for the person's reply.
+6. Converts incoming speech into information the AI can process.
+7. Understands what the person means.
+8. Answers questions using the company's approved knowledge.
+9. Maintains conversational context.
+10. Handles interruptions.
+11. Executes approved tools and business actions.
+12. Asks clarifying questions when required.
+13. Escalates to a human when necessary.
+14. Ends the call naturally.
+15. Saves the complete call record, transcript, summary, extracted information, and next action.
+
+The conversation must be dynamic. The human must be able to say anything within the conversation context, not just predefined phrases.
+
+---
+
+# 2. FIRST: AUDIT THE EXISTING PROJECT
+
+Before changing the code:
+
+- Inspect the complete repository.
+- Identify the frontend, backend, database, APIs, deployment setup and existing functionality.
+- Identify any existing simulation system.
+- Identify current AI integrations.
+- Identify existing authentication and roles.
+- Identify incomplete modules.
+- Identify existing reusable UI components.
+
+Create:
+
+`docs/ARCHITECTURE_AUDIT.md`
+
+Document:
+- Current architecture
+- Existing capabilities
+- Missing capabilities
+- Existing features that must be preserved
+- Proposed changes
+- Implementation sequence
+- Integration requirements
+
+Do not blindly rewrite the project.
+
+Preserve working functionality and migrate incrementally.
+
+---
+
+# 3. REAL-TIME AI VOICE ARCHITECTURE
+
+Implement a real-time conversational voice pipeline.
+
+Architecture:
+
+PHONE CALL
+↓
+TELEPHONY PROVIDER
+↓
+REAL-TIME AUDIO STREAM
+↓
+AI VOICE CONVERSATION ENGINE
+↓
+LLM REASONING + CONTEXT + KNOWLEDGE
+↓
+BUSINESS POLICY VALIDATION
+↓
+RESPONSE GENERATION
+↓
+REAL-TIME VOICE OUTPUT
+↓
+HUMAN LISTENS AND RESPONDS
+↓
+LOOP CONTINUES UNTIL CONVERSATION ENDS
+
+The system must support bidirectional audio streaming with low latency.
+
+Use a provider-independent architecture.
+
+Possible telephony providers:
+- Twilio
+- Exotel
+- SIP-based providers
+- Other compatible providers
+
+Possible AI voice architecture:
+- A real-time speech-to-speech model
+- Or a streaming Speech-to-Text → LLM → Text-to-Speech pipeline
+
+Evaluate the available providers based on:
+- Latency
+- Naturalness
+- Indian phone connectivity
+- Hindi support
+- English support
+- Hinglish support
+- Interruption handling
+- Pricing
+- Reliability
+- API support
+
+Do not tightly couple the application to a single provider.
+
+Create interfaces and adapters so that telephony and voice providers can be switched independently.
+
+Suggested interfaces:
+
+TelephonyProvider:
+- initiate_call()
+- answer_call()
+- end_call()
+- transfer_call()
+- get_call_status()
+- handle_webhook()
+- stream_audio()
+
+VoiceAIProvider:
+- connect_session()
+- send_audio()
+- receive_audio()
+- send_context()
+- interrupt_response()
+- close_session()
+
+SpeechProvider:
+- transcribe_stream()
+- synthesize_stream()
+
+Implement actual provider integrations only when credentials and configuration are available.
+
+Do not fake real provider connections.
+
+---
+
+# 4. REAL PHONE CALL WORKFLOW
+
+Implement the following complete workflow.
+
+## Step 1 — Campaign selection
+
+User selects:
+- Campaign
+- Contacts
+- AI Agent
+- Calling schedule
+- Call objectives
+- Retry rules
+
+## Step 2 — Compliance validation
+
+Before every outbound call, verify:
+- Contact is eligible for calling.
+- Consent requirements are satisfied.
+- Contact is not on the suppression list.
+- Contact has not opted out.
+- The calling time is allowed.
+- Campaign is authorized.
+- Phone number is valid.
+- Organization has the required provider configuration.
+
+If any condition fails, skip the call and log the reason.
+
+## Step 3 — Initiate the actual call
+
+Use the configured telephony provider.
+
+Create a unique call ID and persist the call state.
+
+Update the frontend in real time.
+
+Call state machine:
+
+QUEUED
+→ VALIDATING
+→ INITIATING
+→ RINGING
+→ ANSWERED
+→ CONNECTING_AI
+→ CONVERSATION_ACTIVE
+→ COMPLETED
+
+Other states:
+- BUSY
+- NO_ANSWER
+- FAILED
+- CANCELLED
+- TRANSFERRED
+- ESCALATED
+
+## Step 4 — AI greeting
+
+The AI should:
+
+- Wait until the call is actually answered.
+- Detect voicemail or answering-machine behavior where supported.
+- Avoid speaking over the recipient.
+- Introduce itself as an AI assistant.
+- State the business and purpose of the call.
+- Ask whether the person is available to talk.
+- Respect the recipient's refusal.
+
+Example:
+
+"Hello, I'm Aanya, an AI calling assistant from ABC Properties. I'm calling regarding your property enquiry. Is this a convenient time for a quick conversation?"
+
+Do not impersonate a human.
+
+## Step 5 — Conversational interaction
+
+During the call:
+
+- Listen to the actual person's speech.
+- Detect the end of speech.
+- Handle pauses.
+- Handle interruptions.
+- Detect intent.
+- Detect questions.
+- Detect objections.
+- Detect confusion.
+- Maintain context.
+- Generate relevant answers.
+- Speak the answer naturally.
+- Continue the conversation.
+
+Support:
+- English
+- Hindi
+- Hinglish
+
+Where the selected voice/model supports it.
+
+The agent should adapt to the person's language where configured.
+
+## Step 6 — Question answering
+
+The AI must answer questions using:
+
+1. System instructions.
+2. Agent configuration.
+3. Organization knowledge.
+4. Campaign context.
+5. Contact context.
+6. Relevant previous interactions.
+7. Approved tools.
+
+Use retrieval-augmented generation when appropriate.
+
+Knowledge sources may include:
+- PDF
+- DOCX
+- TXT
+- CSV
+- Product catalogs
+- Price lists
+- FAQs
+- Website content
+- Company policies
+- Property information
+- Vendor details
+
+Implement:
+- Document upload.
+- Processing status.
+- Chunking.
+- Embeddings.
+- Retrieval.
+- Source-aware answers.
+- Knowledge versioning.
+
+The AI must not invent prices, inventory, product details, promises, dates or commitments.
+
+If it cannot find the answer, it should say:
+
+"I don't want to give you incorrect information. Let me have our team confirm that and get back to you."
+
+It must then create a follow-up task when appropriate.
+
+## Step 7 — Tool execution
+
+The AI may request an action, but the backend must validate it before execution.
+
+Available tools may include:
+
+- get_product_details
+- search_products
+- get_property_details
+- check_property_availability
+- schedule_site_visit
+- create_order
+- check_order_status
+- check_delivery_status
+- create_vendor_quote_request
+- create_approval_request
+- schedule_callback
+- send_authorized_brochure
+- send_authorized_payment_link
+- create_customer_feedback
+- create_followup_task
+- transfer_to_human
+
+Every tool must have:
+- Input schema.
+- Validation.
+- Permission checks.
+- Business rule checks.
+- Tenant isolation.
+- Logging.
+- Execution result.
+
+Never allow the LLM to directly write unrestricted database records.
+
+## Step 8 — Conversation end
+
+The AI must recognize:
+- Goodbye.
+- Refusal.
+- Opt-out.
+- Call termination.
+- Conversation completion.
+- Human transfer.
+- Failed communication.
+
+End the call naturally.
+
+## Step 9 — Post-call processing
+
+After a call, generate:
+
+- Full transcript.
+- AI summary.
+- Call outcome.
+- Contact sentiment, if enabled.
+- Customer intent.
+- Questions asked.
+- Objections.
+- Preferences.
+- Information collected.
+- Commitments.
+- Business actions.
+- Follow-up tasks.
+- Callback date.
+- Escalation reason.
+- Call duration.
+- Provider call ID.
+- Cost and usage information, when available.
+
+Update the contact record automatically.
+
+---
+
+# 5. NATURAL CONVERSATION ENGINE
+
+This is the most important component of the product.
+
+Do not create a fixed script engine that only reads sentences sequentially.
+
+The AI must operate using a conversation state, objective, context, and business rules.
+
+Implement:
+
+- Dynamic dialogue.
+- Context retention.
+- Turn management.
+- Interruptions.
+- Silence handling.
+- Clarifying questions.
+- Objection handling.
+- Topic switching.
+- Intent classification.
+- Natural conversation ending.
+- Multilingual conversation support.
+- Conversational memory.
+- Controlled tool execution.
+
+The agent must understand variations in the same question.
+
+For example:
+
+"What is the price?"
+
+"How much does it cost?"
+
+"Can you tell me the budget?"
+
+"Is it under 80 lakhs?"
+
+These must be recognized as pricing questions.
+
+Implement configurable:
+- Response length.
+- Speaking speed.
+- Tone.
+- Formality.
+- Personality.
+- Confidence threshold.
+- Silence timeout.
+- Maximum call duration.
+- Interruption sensitivity.
+
+Avoid robotic responses.
+
+Avoid repetitive phrases.
+
+Avoid restarting the conversation unnecessarily.
+
+---
+
+# 6. INTERRUPTION AND BARGE-IN
+
+Implement full-duplex conversation wherever the provider supports it.
+
+If the AI is speaking and the person interrupts:
+
+1. Detect incoming speech.
+2. Stop AI speech output quickly.
+3. Cancel or truncate the current response.
+4. Process the new utterance.
+5. Update the conversational context.
+6. Respond to the interruption.
+
+The AI must not continue speaking over the person.
+
+Support:
+- Human interruption.
+- Short pauses.
+- Long pauses.
+- Background noise.
+- Partial utterances.
+- "Wait."
+- "No, that's not what I asked."
+- "Tell me something else."
+- "I have a question."
+
+Do not treat every pause as the end of the call.
+
+---
+
+# 7. AI AGENT STUDIO — FULL UI
+
+Create a premium AI Agent Studio.
+
+Users should be able to create multiple specialized voice agents.
+
+## Agent configuration
+
+Basic:
+- Agent name.
+- Avatar.
+- Description.
+- Customer segment.
+- Business.
+- Agent objective.
+
+Voice:
+- Provider.
+- Voice.
+- Gender presentation where provider supports it.
+- Language.
+- Accent.
+- Speed.
+- Tone.
+- Pronunciation rules.
+
+Personality:
+- Professional.
+- Friendly.
+- Sales-oriented.
+- Consultative.
+- Concise.
+- Formal.
+- Custom.
+
+Conversation:
+- Greeting.
+- Objective.
+- Instructions.
+- Conversation strategy.
+- Qualification questions.
+- Closing behavior.
+
+Knowledge:
+- Documents.
+- FAQs.
+- Product catalog.
+- Pricing.
+- Website content.
+- Knowledge retrieval settings.
+
+Actions:
+- Allowed tools.
+- Restricted tools.
+- Approval requirements.
+- Escalation conditions.
+
+Safety:
+- Unknown-answer behavior.
+- Prohibited claims.
+- Maximum call duration.
+- No commitment rules.
+- Opt-out handling.
+
+Create a clean tabbed interface:
+
+Overview
+Voice
+Instructions
+Knowledge
+Tools
+Policies
+Testing
+
+Add a "Save Agent" action.
+
+---
+
+# 8. AI VOICE PLAYGROUND
+
+Implement a real voice testing playground.
+
+The user should be able to:
+
+- Select an AI agent.
+- Use their own microphone.
+- Speak naturally.
+- Hear the agent's voice response.
+- Interrupt it.
+- Change language.
+- Ask questions.
+- Test knowledge retrieval.
+- Test agent tools.
+- Inspect tool execution.
+- Review transcript.
+- Clear conversation.
+- Start a new test.
+
+This must use the configured voice AI provider when connected.
+
+Provide a fallback text simulation only if the provider is unavailable.
+
+Clearly label simulation.
+
+Add an evaluation feature:
+
+- Answer relevance.
+- Accuracy against knowledge.
+- Instruction compliance.
+- Tool execution accuracy.
+- Conversational naturalness.
+- Response latency.
+- Unknown-answer handling.
+
+Do not allow a campaign to be launched until the agent is configured and passes the required validation.
+
+---
+
+# 9. LIVE CALLING CENTER — FULL UI
+
+Create a professional real-time operations center.
+
+## Main layout
+
+Left column:
+- Active call queue.
+- Contact name.
+- Masked number.
+- Campaign.
+- AI agent.
+- Call duration.
+- Call status.
+
+Center:
+- Live transcript.
+- AI speech.
+- Human speech.
+- Waveform/audio visualization.
+- Conversation timeline.
+
+Right:
+- Contact profile.
+- Segment.
+- Preferences.
+- Previous calls.
+- AI intent.
+- Extracted details.
+- Business records.
+- Follow-up tasks.
+
+Call controls:
+- Take over call.
+- Transfer.
+- Mute/unmute.
+- End call.
+- Add notes.
+
+Only display controls supported by the connected telephony provider.
+
+Real-time updates should use WebSockets or the appropriate streaming mechanism.
+
+The UI must never show a call as connected until the provider confirms that state.
+
+---
+
+# 10. HUMAN TAKEOVER
+
+Implement actual human intervention architecture.
+
+When an authorized user presses Take Over:
+
+1. Verify the user's permission.
+2. Request takeover.
+3. Notify the voice/telephony session.
+4. Stop AI speaking.
+5. Transfer the audio path to the human where supported.
+6. Update call state.
+7. Record the takeover event.
+8. Maintain the call transcript.
+9. Track the human agent's actions.
+10. Allow the human to return the call to AI if the provider and workflow support it.
+
+If true takeover cannot be supported by the configured provider, clearly show the limitation.
+
+Do not make a fake takeover button.
+
+---
+
+# 11. BUSINESS-SPECIFIC AI AGENTS
+
+Implement agent templates.
+
+## Property Lead Agent
+
+Goal:
+Qualify property prospects and arrange visits.
+
+Collect:
+- Budget.
+- Location.
+- Property type.
+- BHK.
+- Purchase timeline.
+- Ready-to-move preference.
+- Financing requirements.
+- Key preferences.
+
+Actions:
+- Recommend matching properties.
+- Answer questions.
+- Schedule visits.
+- Send authorized brochures.
+- Assign sales follow-ups.
+
+## Retail Order Agent
+
+Goal:
+Collect retailer orders.
+
+Actions:
+- Share approved catalog.
+- Answer pricing questions.
+- Check product availability.
+- Collect quantity.
+- Confirm order details.
+- Generate validated order records.
+- Recommend relevant products.
+
+## Vendor Follow-up Agent
+
+Goal:
+Confirm supply and delivery information.
+
+Actions:
+- Confirm delivery dates.
+- Collect quotations.
+- Record delays.
+- Create vendor follow-up tasks.
+- Request approvals for pricing changes.
+
+## Customer Feedback Agent
+
+Goal:
+Collect feedback and resolve issues.
+
+Actions:
+- Collect customer satisfaction.
+- Record complaints.
+- Provide approved answers.
+- Create support tasks.
+- Escalate critical complaints.
+- Respect opt-out requests.
+
+Allow the user to customize templates.
+
+---
+
+# 12. CONTACTS AND CAMPAIGNS
+
+Implement complete contact management.
+
+Segments:
+- Property Leads.
+- Retailers.
+- Vendors.
+- Customers.
+
+Features:
+- CSV import.
+- Validation.
+- Duplicate detection.
+- Consent validation.
+- Suppression checks.
+- Contact notes.
+- Call history.
+- Preferences.
+- Search.
+- Filters.
+- Bulk selection.
+- Export.
+- Segmentation.
+- Assignment.
+
+Campaign workflow:
+
+1. Select campaign type.
+2. Select contacts.
+3. Select AI agent.
+4. Configure campaign objective.
+5. Configure calling schedule.
+6. Configure retry policy.
+7. Configure call limits.
+8. Review compliance.
+9. Preview.
+10. Launch.
+11. Monitor.
+12. Pause/resume.
+13. Review outcomes.
+
+Add campaign analytics:
+- Attempted.
+- Connected.
+- Completed.
+- No answer.
+- Busy.
+- Failed.
+- Interested.
+- Not interested.
+- Follow-up needed.
+- Converted.
+
+---
+
+# 13. COMPLIANCE AND CALLING SAFETY
+
+Implement a compliance-first calling system.
+
+Before every call, enforce:
+- Consent requirements.
+- Do-not-call suppression.
+- Opt-out status.
+- Applicable calling hours.
+- Campaign limits.
+- Contact eligibility.
+- Organization calling policy.
+- Jurisdiction-specific requirements.
+
+Implement:
+- Opt-out detection during conversation.
+- Immediate suppression updates.
+- Compliance event logging.
+- Contact consent records.
+- Calling audit records.
+- Retry restrictions.
+- Number verification.
+- Provider-required disclosures.
+
+The AI must stop promotional conversation immediately when the person requests no further calls.
+
+The AI must not:
+- Misrepresent itself as a human.
+- Pretend to be a different person.
+- Mislead the recipient about why it is calling.
+- Continue after a clear refusal.
+- Bypass suppression rules.
+- Invent information.
+- Make unauthorized commitments.
+- Reveal sensitive information to an unverified person.
+
+Include a configuration and documentation step for applicable telecom regulations, calling registrations, consent and privacy obligations in the operating country.
+
+---
+
+# 14. COMPLETE SAAS UI
+
+Build the entire Dialwise interface using a polished dark enterprise design.
+
+Design system:
+
+- Dark navy/charcoal backgrounds.
+- Slightly lighter panels.
+- Subtle borders.
+- Teal primary actions.
+- Indigo secondary accents.
+- Clean readable typography.
+- Professional tables.
+- Compact, consistent cards.
+- Responsive design.
+- Useful empty states.
+- Loading skeletons.
+- Error states.
+- Toasts.
+- Confirmation dialogs.
+
+Avoid:
+- Excessive gradients.
+- Excessive neon.
+- Overcrowded layouts.
+- Random colors.
+- Giant KPI cards.
+- Fake AI branding.
+- Inconsistent spacing.
+- Nonfunctional controls.
+
+Navigation:
+
+1. Dashboard
+2. Contacts
+3. Campaigns
+4. AI Agents
+5. AI Playground
+6. Live Calls
+7. Call History
+8. Orders
+9. Site Visits
+10. Vendors
+11. Purchase Orders
+12. Approvals
+13. Analytics
+14. Compliance
+15. Audit Logs
+16. Team
+17. Integrations
+18. Settings
+
+Every module must be implemented, not merely represented by a sidebar link.
+
+---
+
+# 15. DASHBOARD
+
+Display:
+
+- Total calls.
+- Live calls.
+- Answer rate.
+- Completion rate.
+- Average call duration.
+- AI resolution rate.
+- Human takeover rate.
+- Active campaigns.
+- Leads qualified.
+- Orders generated.
+- Visits scheduled.
+- Pending approvals.
+
+Charts:
+- Call volume.
+- Call outcomes.
+- Campaign performance.
+- Call duration.
+- Segment distribution.
+- Conversion funnel.
+
+Add:
+- Live calls preview.
+- Agent activity.
+- Campaign activity.
+- Pending follow-ups.
+- Recent events.
+- Compliance warnings.
+
+Use actual data from the database.
+
+---
+
+# 16. CALL HISTORY AND CONVERSATION INTELLIGENCE
+
+Create a call history interface with:
+
+- Search.
+- Filters.
+- Date range.
+- Segment.
+- Campaign.
+- AI agent.
+- Outcome.
+- Duration.
+
+Call detail page:
+
+- Call recording, only if recording is enabled and lawfully configured.
+- Transcript.
+- Speaker labels.
+- Summary.
+- Contact information.
+- AI agent.
+- Campaign.
+- Questions asked.
+- Answers provided.
+- Customer sentiment.
+- Intent.
+- Outcomes.
+- Follow-up tasks.
+- Structured records.
+- Tool executions.
+- Compliance events.
+
+Allow exporting permitted call information.
+
+---
+
+# 17. BUSINESS WORKFLOWS
+
+Implement structured records:
+
+Property:
+- Site visits.
+- Qualified leads.
+- Preferences.
+- Follow-up tasks.
+
+Retail:
+- Orders.
+- Products.
+- Quantities.
+- Prices.
+- Order status.
+
+Vendor:
+- Quotations.
+- Delivery confirmations.
+- Delays.
+- Purchase orders.
+
+Customer:
+- Feedback.
+- Complaints.
+- Support tasks.
+- Follow-ups.
+
+Approvals:
+- Price increases.
+- Discounts.
+- Orders above limits.
+- Special commitments.
+
+The AI can initiate an action but backend policies must validate the action.
+
+---
+
+# 18. TECHNICAL BACKEND
+
+Implement:
+
+- FastAPI.
+- PostgreSQL.
+- SQLAlchemy.
+- Alembic.
+- Redis.
+- Background task processing.
+- WebSockets.
+- Provider adapters.
+- AI orchestration.
+- Authentication.
+- RBAC.
+- Tenant isolation.
+- Structured logging.
+- Error handling.
+- Rate limiting.
+- Secrets management.
+
+Suggested service structure:
+
+auth_service
+organization_service
+contact_service
+campaign_service
+calling_service
+telephony_service
+voice_ai_service
+conversation_service
+knowledge_service
+tool_service
+business_policy_service
+approval_service
+compliance_service
+analytics_service
+audit_service
+notification_service
+
+Keep the services modular.
+
+---
+
+# 19. FRONTEND
+
+Use the existing frontend stack where appropriate.
+
+If the repository is React-based, use:
+
+- React.
+- TypeScript.
+- Tailwind.
+- shadcn/ui.
+- Lucide.
+- Recharts.
+- TanStack Query.
+- React Hook Form.
+- Zod.
+
+Implement:
+- Reusable components.
+- Reusable data tables.
+- Forms.
+- Dialogs.
+- Drawers.
+- Toasts.
+- State management.
+- API client.
+- WebSocket client.
+- Loading states.
+- Error states.
+- Empty states.
+- Permission-aware UI.
+
+All controls must work.
+
+---
+
+# 20. DATABASE
+
+Create database models for:
+
+- Organizations.
+- Users.
+- Roles.
+- Permissions.
+- Contacts.
+- Contact consent.
+- Suppression records.
+- Contact preferences.
+- Campaigns.
+- Campaign contacts.
+- AI agents.
+- Agent configurations.
+- Knowledge documents.
+- Knowledge chunks.
+- Calls.
+- Call events.
+- Call transcripts.
+- Call recordings metadata.
+- Call summaries.
+- Conversation turns.
+- Tool executions.
+- Orders.
+- Order items.
+- Site visits.
+- Vendors.
+- Purchase orders.
+- Approvals.
+- Approval decisions.
+- Business rules.
+- Compliance events.
+- Audit logs.
+- Follow-up tasks.
+- Integrations.
+- Notifications.
+
+Include proper indexes, relationships, tenant boundaries and migrations.
+
+---
+
+# 21. PROVIDER CONFIGURATION
+
+Create an integrations page where admins can configure:
+
+Telephony:
+- Provider.
+- Account credentials.
+- Phone numbers.
+- Webhook URLs.
+- Call settings.
+
+AI voice:
+- Provider.
+- Model.
+- Voice.
+- Language.
+- Latency configuration.
+
+LLM:
+- Provider.
+- Model.
+- API credentials.
+- Parameters.
+
+Speech:
+- STT.
+- TTS.
+- Language configuration.
+
+Provide:
+- Connection status.
+- Test connection.
+- Configuration validation.
+- Usage information.
+- Error logs.
+- Credential status.
+
+Credentials must be stored securely on the backend.
+
+---
+
+# 22. DEMO AND REAL CALL MODES
+
+Maintain two distinct modes.
+
+## Demo Mode
+
+- Simulated call scenarios.
+- No actual telephone calls.
+- Clearly labeled.
+- Useful for demos.
+- Demonstrates campaign and business workflows.
+
+## Real Calling Mode
+
+- Uses actual telephony.
+- Uses actual audio streams.
+- Uses the configured voice AI.
+- Calls real authorized contacts.
+- Real transcripts and outcomes.
+- Real tool execution.
+
+Never mix simulated metrics with real calling metrics.
+
+Every call must carry an explicit mode field.
+
+---
+
+# 23. TESTING
+
+Implement tests for:
+
+- Phone call initiation.
+- Provider webhook handling.
+- Call state transitions.
+- Real-time transcript streaming.
+- AI interruption.
+- Conversation context.
+- Tool execution.
+- Knowledge retrieval.
+- Unknown-answer behavior.
+- Human takeover.
+- Call termination.
+- Campaign execution.
+- Consent checks.
+- DNC checks.
+- Opt-out handling.
+- Business rules.
+- Tenant isolation.
+- Audit records.
+- Provider failures.
+- Network interruptions.
+- Retry logic.
+
+Test critical failures:
+- Provider unavailable.
+- AI connection fails.
+- Audio stream disconnects.
+- No one answers.
+- Person requests opt-out.
+- Person interrupts AI.
+- Person asks unknown question.
+- Person requests human.
+- AI tool fails.
+- Campaign is paused during a call.
+- Number is suppressed before call initiation.
+
+---
+
+# 24. IMPLEMENTATION PHASES
+
+Phase 1:
+Audit repository, architecture, and existing UI.
+
+Phase 2:
+Build premium dark UI and navigation.
+
+Phase 3:
+Implement backend APIs and database.
+
+Phase 4:
+Implement AI Agent Studio and knowledge base.
+
+Phase 5:
+Implement real-time AI voice session.
+
+Phase 6:
+Integrate telephony provider and real outbound calling.
+
+Phase 7:
+Implement campaigns and compliance validation.
+
+Phase 8:
+Implement live calling center, transcripts, human takeover.
+
+Phase 9:
+Implement business actions, approvals and analytics.
+
+Phase 10:
+Testing, security, deployment, monitoring and documentation.
+
+Work incrementally and maintain a working application after each phase.
+
+---
+
+# 25. REQUIRED DOCUMENTATION
+
+Create:
+
+docs/ARCHITECTURE.md
+docs/ARCHITECTURE_AUDIT.md
+docs/VOICE_AI_PIPELINE.md
+docs/TELEPHONY_SETUP.md
+docs/PROVIDER_CONFIGURATION.md
+docs/AGENT_CONFIGURATION.md
+docs/CAMPAIGNS.md
+docs/COMPLIANCE.md
+docs/DEPLOYMENT.md
+docs/API_DOCUMENTATION.md
+docs/TESTING.md
+
+Create:
+
+.env.example
+
+Do not put real secrets in documentation.
+
+---
+
+# 26. FINAL ACCEPTANCE CRITERIA
+
+Dialwise must be capable of the following end-to-end:
+
+1. Admin configures an actual telephony provider.
+2. Admin configures a real AI voice provider.
+3. Admin creates an AI agent.
+4. Admin provides knowledge and instructions.
+5. User tests the agent through the voice playground.
+6. User uploads contacts.
+7. Contact validation and consent checks are performed.
+8. User creates a calling campaign.
+9. User launches the campaign.
+10. System initiates a real outbound phone call.
+11. A real human answers.
+12. AI introduces itself transparently.
+13. Human speaks.
+14. AI receives the human's actual speech.
+15. AI understands the human's question.
+16. AI answers contextually.
+17. Human interrupts.
+18. AI stops and listens.
+19. AI continues naturally.
+20. AI executes approved tools when appropriate.
+21. AI respects business rules.
+22. Human can take over when supported.
+23. The call ends correctly.
+24. Transcript is saved.
+25. Summary is generated.
+26. Contact is updated.
+27. Follow-up actions are created.
+28. Campaign metrics update.
+29. Audit logs are recorded.
+
+If a provider is not configured, report exactly what is missing and keep the application in simulation mode.
+
+Do not claim a real call is working unless it has actually been tested through a real provider.
+
+---
+
+# FINAL INSTRUCTION
+
+The main focus of Dialwise is now REAL AUTONOMOUS AI PHONE CONVERSATION.
+
+Prioritize the calling engine over dashboard cosmetics.
+
+The AI must be able to call real people, hear their real voice, understand their responses, answer their questions, carry on a natural conversation, and complete authorized business workflows.
+
+Build the actual system.
+
+Inspect the existing codebase first. Then implement, test, and document it. Do not stop at planning. Do not create fake functionality to make the UI appear complete. Report what works, what is tested, and what still requires external credentials or infrastructure.

@@ -1,0 +1,13 @@
+{
+  "name": "@dialwise/react",
+  "version": "0.1.0",
+  "description": "React hooks and customizable AI Voice Widget component powered by @dialwise/web.",
+  "type": "module",
+  "main": "./src/index.tsx",
+  "types": "./src/index.tsx",
+  "license": "Apache-2.0",
+  "publishStatus": "unpublished_local_package",
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  }
+}

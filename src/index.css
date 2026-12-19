@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Crisp Light Mode Tokens */
+    --dw-canvas: #f8fafc;
+    --dw-surface: #ffffff;
+    --dw-subtle: #f1f5f9;
+    --dw-border: #e2e8f0;
+    --dw-text: #0f172a;
+    --dw-text-secondary: #475569;
+    --dw-text-muted: #64748b;
+  }
+
+  .dark {
+    /* Midnight Navy Dark Mode Tokens (Default) */
+    --dw-canvas: #0b1120;
+    --dw-surface: #111827;
+    --dw-subtle: #0f172a;
+    --dw-border: #1e293b;
+    --dw-text: #f1f5f9;
+    --dw-text-secondary: #cbd5e1;
+    --dw-text-muted: #94a3b8;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--dw-canvas);
+    color: var(--dw-text);
+    letter-spacing: 0.005em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Theme-aware subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--dw-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--dw-border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
